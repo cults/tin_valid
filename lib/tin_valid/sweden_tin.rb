@@ -4,38 +4,36 @@ module TinValid
   class SwedenTin
     include TinValid::Helpers
 
-    def initialize(tin:, birth_date: nil)
+    def initialize(tin:, kind: nil, birth_date: nil)
       @tin = tin
+      @kind = kind
       @birth_date = birth_date
     end
 
-    attr_reader :tin, :birth_date
+    attr_reader :tin, :kind, :birth_date
 
-    def valid?
-      VERSIONS.any? do |matcher|
-        match = matcher.match(tin)
-        next false unless match
+    def valid? = valid_individual? || valid_company?
 
-        year = match[:year]
-        month = match[:month]
-        day = match[:day]
-        next false unless date_valid?(year, month, day)
-
-        check_match?(year:, month:, day:, id: match[:id], check: match[:check])
-      end
-    end
-
-    def normalized = tin
+    def normalized = @normalized ||= tin.to_s.gsub("-", "")
 
     private
 
-    VERSIONS = [
+    # Organisationsnummer
+    COMPANY_MATCHER = %r{
+      \A
+      (?<id>[0-9]{9})
+      (?<check>[0-9])
+      \z
+    }x
+    private_constant :COMPANY_MATCHER
+
+    # Personnummer
+    INDIVIDUAL_MATCHERS = [
       %r{
         \A
         (?<year>[0-9]{2})
         (?<month>[0-1][0-9])
         (?<day>[0-3][0-9])
-        -
         (?<id>[0-9]{3})
         (?<check>[0-9])
         \z
@@ -45,7 +43,6 @@ module TinValid
         (?<year>[0-9]{2})
         (?<month>[0-1][0-9])
         (?<day>[6-9][0-9])
-        -
         (?<id>[0-9]{3})
         (?<check>[0-9])
         \z
@@ -69,11 +66,35 @@ module TinValid
         \z
       }x,
     ].freeze
-    private_constant :VERSIONS
+    private_constant :INDIVIDUAL_MATCHERS
 
-    def check_match?(year:, month:, day:, id:, check:)
-      checkyear = year.size == 4 ? year[2..] : year
-      check.to_i == checksum("#{checkyear}#{month}#{day}#{id}")
+    def valid_company?
+      return false if normalized == "0000000000"
+      return false if kind == "individual"
+
+      match = COMPANY_MATCHER.match(normalized)
+      return false unless match
+
+      match[:check].to_i == checksum(match[:id])
+    end
+
+    def valid_individual?
+      return false if kind == "company"
+
+      INDIVIDUAL_MATCHERS.any? { |matcher| individual_match?(matcher) }
+    end
+
+    def individual_match?(matcher)
+      match = matcher.match(normalized)
+      return false unless match
+
+      year = match[:year]
+      month = match[:month]
+      day = match[:day]
+      return false unless date_valid?(year, month, day)
+
+      year = year[2..] if year.size == 4
+      match[:check].to_i == checksum("#{year}#{month}#{day}#{match[:id]}")
     end
 
     def checksum(numbers)

@@ -1,9 +1,10 @@
 ## Unreleased
 
 Features:
-- Add `kind: "company"` to only accept SIRET and SIREN on companies for France 🇫🇷
+- Accept company TINs (Adószám) for Hungary 🇭🇺
+- Accept company TINs (Organisationsnummer) and add `kind:` for Sweden 🇸🇪
+- Add `kind:` to only accept SIRET and SIREN on companies for France 🇫🇷
 - Add `#normalized` to normalize all TINs
-- Accept company TINs for Hungary (Adószám) 🇭🇺
 
 ## 1.3.2 - 2026-05-25
 
