@@ -291,6 +291,7 @@ TinValid::SpainTin.new(tin: "54237A").valid?
 ```rb
 TinValid::SwedenTin.new(
   tin: "640823-3234",
+  kind: "individual", # optional, can be "individual" or "company"
   birth_date: Date.new(1964, 8, 23), # optional
 ).valid?
 ```
