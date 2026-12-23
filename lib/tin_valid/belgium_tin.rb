@@ -18,7 +18,7 @@ module TinValid
     end
 
     def normalized
-      @normalized ||= tin.to_s.gsub(/[-.]+/, "")
+      @normalized ||= tin.to_s.gsub(/[-.]+/, "").rjust(11, "0")
     end
 
     private
