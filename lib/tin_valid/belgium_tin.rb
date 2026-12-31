@@ -4,17 +4,16 @@ module TinValid
   class BelgiumTin
     include TinValid::Helpers
 
-    def initialize(tin:, birth_date: nil)
+    def initialize(tin:, birth_date: nil, kind: nil)
       @tin = tin
       @birth_date = birth_date
+      @kind = kind
     end
 
     def valid?
       return false unless match
 
-      number = normalized[..-3]
-      valid_check?("19#{year}", month, day, number) ||
-        valid_check?("20#{year}", month, day, "2#{number}")
+      valid_company? || valid_individual?
     end
 
     def normalized
@@ -23,7 +22,21 @@ module TinValid
 
     private
 
-    attr_reader :tin, :birth_date
+    attr_reader :tin, :birth_date, :kind
+
+    def valid_company?
+      return false unless kind.nil? || kind == "company"
+
+      check == digit_check(number) ||
+        check == digit_check("2#{number}")
+    end
+
+    def valid_individual?
+      return false unless kind.nil? || kind == "individual"
+
+      valid_check?("19#{year}", month, day, number) ||
+        valid_check?("20#{year}", month, day, "2#{number}")
+    end
 
     MATCHER = %r{
       \A
@@ -41,6 +54,7 @@ module TinValid
     def month = match[:month]
     def day = match[:day]
     def check = match[:check].to_i
+    def number = normalized[..-3]
 
     def valid_check?(year, month, day, number)
       # A month (in the range 00...12, 00 is acceptable for person not born in
