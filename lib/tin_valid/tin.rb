@@ -22,7 +22,7 @@ module TinValid
       @instance ||=
         case country_code
         in "at" then AustriaTin.new(tin:)
-        in "be" then BelgiumTin.new(tin:, birth_date:)
+        in "be" then BelgiumTin.new(tin:, birth_date:, kind:)
         in "bg" then BulgariaTin.new(tin:, birth_date:)
         in "cy" then CyprusTin.new(tin:, kind:)
         in "cz" then CzechiaTin.new(tin:, birth_date:)

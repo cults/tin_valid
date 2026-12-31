@@ -3,6 +3,7 @@
 Features:
 - Accept company TINs (Adószám) for Hungary 🇭🇺
 - Accept company TINs (Organisationsnummer) and add `kind:` for Sweden 🇸🇪
+- Accept company TINs and add `kind:` for Belgium 🇧🇪
 - Accept numbers without leading zeros for Belgium 🇧🇪
 - Add `kind:` to only accept SIRET and SIREN on companies for France 🇫🇷
 - Add `#normalized` to normalize all TINs

@@ -78,6 +78,7 @@ TinValid::AustriaTin.new(
 TinValid::BelgiumTin.new(
   tin: "00012511119",
   birth_date: Date.new(1900, 1, 25), # optional
+  kind: "individual", # optional, can be "individual" or "company"
 ).valid?
 ```
 
